@@ -1,3 +1,4 @@
+```mermaid
 graph TD
     %% Styling Classes for GitHub Dark/Light Mode
     classDef input fill:#2b3137,stroke:#586069,stroke-width:2px,color:#fff;
@@ -34,7 +35,7 @@ graph TD
     F -->|GPIO High/Low| H
     G --> I
     H --> I
-
+```
   # ADAS Autonomous Rover: Edge-Compute & Computer Vision
 
 ![Project Status](https://img.shields.io/badge/Status-Active-success)
