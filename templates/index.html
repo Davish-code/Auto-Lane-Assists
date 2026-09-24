@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADAS - Intelligent Braking & Lane Assist System</title>
+    <meta name="description" content="Real-time ADAS dashboard with drowsiness detection, 3-layer safety system, and autonomous lane assist parking.">
+    
+    <!-- STATIC CSS -->
+    <link rel="stylesheet" href="/static/styles.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="hud-header">
+        <div class="logo">
+            <span class="pulse-icon"></span> ADAS Safety Cockpit
+        </div>
+        <div class="system-status">
+            <span id="esp32-status" class="status-badge connected">ESP32: CONNECTED</span>
+            <span id="system-time" class="time-display">00:00:00</span>
+        </div>
+    </header>
+
+    <!-- Cockpit Grid -->
+    <main class="cockpit-container">
+        
+        <!-- Left Panel: Speedometer & Telemetry -->
+        <section class="panel panel-left">
+            <h3>Vehicle Telemetry</h3>
+            
+            <div class="gauge-container">
+                <div class="speedometer">
+                    <svg class="gauge-svg" viewBox="0 0 100 100">
+                        <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                        <circle id="speed-bar" class="gauge-fill" cx="50" cy="50" r="45"></circle>
+                    </svg>
+                    <div class="speed-readout">
+                        <span id="speed-value">80</span>
+                        <span class="unit">KM/H</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <span class="label">Throttle State</span>
+                <span id="throttle-status" class="value green">100% (NORMAL)</span>
+            </div>
+
+            <div class="metric-card">
+                <span class="label">Braking Actuator</span>
+                <span id="braking-status" class="value">INACTIVE</span>
+            </div>
+
+            <!-- Maneuver Stage Indicator -->
+            <div id="maneuver-panel" class="maneuver-stage-panel hidden">
+                <span class="label">Autonomous Maneuver</span>
+                <div class="maneuver-steps">
+                    <div id="step-shift" class="maneuver-step">
+                        <div class="step-dot"></div>
+                        <span>SHIFT</span>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div id="step-straighten" class="maneuver-step">
+                        <div class="step-dot"></div>
+                        <span>STRAIGHTEN</span>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div id="step-coast" class="maneuver-step">
+                        <div class="step-dot"></div>
+                        <span>COAST</span>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div id="step-parked" class="maneuver-step">
+                        <div class="step-dot"></div>
+                        <span>PARK</span>
+                    </div>
+                </div>
+                <div id="pullover-direction" class="pullover-badge">
+                    ← PULLING LEFT
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Panel: Camera Feeds (Stacked) -->
+        <section class="panel panel-center">
+            <!-- Driver Camera -->
+            <div class="camera-wrapper" id="camera-frame">
+                <div class="hud-overlay-corners"></div>
+                <img id="video-stream" src="/video_feed" alt="Driver Camera Feed">
+                <div class="camera-hud-info">
+                    <span class="recording-dot"></span> DRIVER CAM — DROWSINESS MONITOR
+                </div>
+
+                <!-- Drowsiness Warning Overlay -->
+                <div id="alert-banner" class="alert-overlay hidden">
+                    <div class="alert-icon">⚠️</div>
+                    <div id="alert-title" class="alert-title">DROWSINESS DETECTED</div>
+                    <div id="alert-sub" class="alert-sub">INITIATING GRADUAL DECELERATION</div>
+                </div>
+            </div>
+
+            <!-- Road Camera (Bird's Eye + Lane Detection) -->
+            <div class="camera-wrapper road-cam-wrapper" id="road-camera-frame">
+                <img id="road-stream" src="/video_feed_road" alt="Road Camera Feed">
+                <div class="camera-hud-info road-cam-label">
+                    <span class="recording-dot"></span> ROAD CAM — LANE DETECTION AI
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Diagnostics -->
+        <section class="panel panel-right">
+            <h3>Driver Diagnostics</h3>
+
+            <div class="state-indicator-box">
+                <span class="label">System State Machine</span>
+                <div id="state-badge" class="state-badge state-running">
+                    STATE: NORMAL ('R')
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="label">Eye Aspect Ratio (EAR)</span>
+                    <span id="ear-value" class="value">0.35</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="ear-progress" class="progress-bar-fill" style="width: 80%;"></div>
+                </div>
+            </div>
+
+            <!-- Lane Detection Info -->
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="label">Lane Offset</span>
+                    <span id="offset-value" class="value">0px</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="offset-progress" class="progress-bar-fill offset-bar" style="width: 50%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="label">Lane Confidence</span>
+                    <span id="confidence-value" class="value">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="confidence-progress" class="progress-bar-fill confidence-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="warnings-log">
+                <h4>Safety Event Log</h4>
+                <ul id="event-list">
+                    <li><span class="log-time">[SYSTEM]</span> Core initialized successfully.</li>
+                    <li><span class="log-time">[HARDWARE]</span> ESP32 linked via UDP.</li>
+                    <li><span class="log-time">[VISION]</span> Lane detection engine active.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FLOATING SIDE MIRROR PREVIEWS -->
+    
+    <!-- Left Side Mirror -->
+    <div id="left-mirror" class="side-mirror mirror-left">
+        <div class="mirror-header">
+            <span class="indicator-dot left-blink"></span>
+            <span>LANE CHANGE LEFT — ROAD CAM</span>
+        </div>
+        <img src="/video_feed_road" alt="Left Road Feed" class="mirror-feed">
+    </div>
+
+    <!-- Right Side Mirror -->
+    <div id="right-mirror" class="side-mirror mirror-right">
+        <div class="mirror-header">
+            <span class="indicator-dot right-blink"></span>
+            <span>LANE CHANGE RIGHT — ROAD CAM</span>
+        </div>
+        <img src="/video_feed_road" alt="Right Road Feed" class="mirror-feed">
+    </div>
+
+    <!-- STATIC JAVASCRIPT -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

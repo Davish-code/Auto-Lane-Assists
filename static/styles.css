@@ -1,0 +1,593 @@
+:root {
+  --bg-dark: #070a12;
+  --panel-bg: rgba(15, 23, 42, 0.75);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --primary-cyan: #00f2fe;
+  --warning-yellow: #f59e0b;
+  --critical-red: #ef4444;
+  --success-green: #10b981;
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Global Utility */
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: rgba(10, 15, 29, 0.9);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-cyan);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-icon {
+  width: 10px;
+  height: 10px;
+  background-color: var(--primary-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-cyan);
+  animation: blink-dot 1.5s infinite;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.status-badge.connected {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--success-green);
+  border: 1px solid var(--success-green);
+}
+
+.time-display {
+  font-family: 'Orbitron', sans-serif;
+  margin-left: 15px;
+  color: var(--text-sub);
+}
+
+/* =========================================================
+   MAIN DASHBOARD GRID
+   ========================================================= */
+.cockpit-container {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 20px;
+  padding: 20px;
+  flex-grow: 1;
+  height: calc(100vh - 70px);
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow-y: auto;
+}
+
+.panel h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+/* =========================================================
+   SPEEDOMETER GAUGE
+   ========================================================= */
+.gauge-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 10px 0;
+}
+
+.speedometer {
+  width: 160px;
+  height: 160px;
+  position: relative;
+}
+
+.gauge-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 8;
+}
+
+.gauge-fill {
+  fill: none;
+  stroke: var(--primary-cyan);
+  stroke-width: 8;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 50;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.5s ease;
+}
+
+.speed-readout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+#speed-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  display: block;
+}
+
+.unit {
+  font-size: 0.7rem;
+  color: var(--text-sub);
+  letter-spacing: 2px;
+}
+
+/* =========================================================
+   CENTER CAMERA CONTAINER (DUAL STACKED)
+   ========================================================= */
+.panel-center {
+  padding: 0;
+  position: relative;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.camera-wrapper {
+  width: 100%;
+  height: 55%;
+  position: relative;
+  display: block;
+  background: #0a0a0a;
+}
+
+.road-cam-wrapper {
+  height: 45%;
+  border-top: 2px solid rgba(0, 242, 255, 0.2);
+}
+
+.camera-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.camera-hud-info {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+}
+
+.road-cam-label {
+  color: var(--primary-cyan);
+}
+
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--critical-red);
+  border-radius: 50%;
+  animation: blink-dot 1s infinite;
+}
+
+/* =========================================================
+   ALERT OVERLAY
+   ========================================================= */
+.alert-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  padding: 25px;
+  border-radius: 12px;
+  border: 2px solid var(--critical-red);
+  z-index: 10;
+  background: rgba(239, 68, 68, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  animation: pulse-bg 1s infinite alternate;
+}
+
+.alert-icon { font-size: 3rem; }
+
+.alert-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fff;
+  margin-top: 8px;
+}
+
+.alert-sub {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 4px;
+}
+
+/* =========================================================
+   METRIC CARDS & PROGRESS BARS
+   ========================================================= */
+.metric-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.label {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  display: block;
+}
+
+.value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.value.green { color: var(--success-green); }
+.value.red { color: var(--critical-red); }
+.value.yellow { color: var(--warning-yellow); }
+
+.state-badge {
+  font-family: 'Orbitron', sans-serif;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+
+.state-running {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid var(--success-green);
+  color: var(--success-green);
+}
+
+.state-warning {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid var(--warning-yellow);
+  color: var(--warning-yellow);
+}
+
+.state-braking {
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid var(--critical-red);
+  color: var(--critical-red);
+  animation: blink-bg 0.8s infinite;
+}
+
+.state-aligning {
+  background: rgba(0, 242, 254, 0.15);
+  border: 1px solid var(--primary-cyan);
+  color: var(--primary-cyan);
+  animation: pulse-cyan 1.5s infinite alternate;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary-cyan);
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.offset-bar {
+  background: var(--primary-cyan);
+}
+
+.confidence-bar {
+  background: var(--success-green);
+}
+
+/* =========================================================
+   MANEUVER STAGE INDICATOR (Step Pipeline)
+   ========================================================= */
+.maneuver-stage-panel {
+  background: rgba(0, 242, 254, 0.05);
+  border: 1px solid rgba(0, 242, 254, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.maneuver-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.maneuver-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.3s ease;
+}
+
+.maneuver-step span {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.5px;
+  color: var(--text-sub);
+  transition: color 0.3s ease;
+}
+
+.step-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.step-connector {
+  width: 20px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-bottom: 18px;
+}
+
+/* Step states */
+.step-done .step-dot {
+  background: var(--success-green);
+  border-color: var(--success-green);
+  box-shadow: 0 0 6px var(--success-green);
+}
+.step-done span {
+  color: var(--success-green);
+}
+
+.step-active .step-dot {
+  background: var(--primary-cyan);
+  border-color: var(--primary-cyan);
+  box-shadow: 0 0 10px var(--primary-cyan);
+  animation: pulse-dot 1s infinite alternate;
+}
+.step-active span {
+  color: var(--primary-cyan);
+  font-weight: 700;
+}
+
+.step-pending .step-dot {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.step-pending span {
+  color: var(--text-sub);
+  opacity: 0.5;
+}
+
+/* Pullover direction badge */
+.pullover-badge {
+  text-align: center;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.pull-left {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning-yellow);
+  border: 1px solid var(--warning-yellow);
+}
+
+.pull-right {
+  background: rgba(0, 242, 254, 0.15);
+  color: var(--primary-cyan);
+  border: 1px solid var(--primary-cyan);
+}
+
+/* =========================================================
+   EVENT LOG
+   ========================================================= */
+.warnings-log {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.warnings-log h4 {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.warnings-log ul {
+  list-style: none;
+  font-size: 0.7rem;
+}
+
+.warnings-log li {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-sub);
+}
+
+.log-time {
+  color: var(--primary-cyan);
+  font-weight: 600;
+}
+
+/* =========================================================
+   FLOATING SIDE MIRRORS
+   ========================================================= */
+.side-mirror {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%) scale(0.85);
+  width: 260px;
+  height: 195px;
+  background: rgba(10, 20, 30, 0.95);
+  border: 2px solid #00f2ff;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(0, 242, 255, 0.35);
+  overflow: hidden;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.mirror-left { left: -300px; }
+.mirror-right { right: -300px; }
+
+.side-mirror.active-left {
+  left: 20px;
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  pointer-events: auto;
+}
+
+.side-mirror.active-right {
+  right: 20px;
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  pointer-events: auto;
+}
+
+.mirror-header {
+  background: rgba(0, 242, 255, 0.15);
+  color: #00f2ff;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+}
+
+.mirror-feed {
+  width: 100%;
+  height: calc(100% - 30px);
+  object-fit: cover;
+}
+
+.indicator-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #ffaa00;
+  border-radius: 50%;
+  animation: blink-dot 0.6s infinite alternate;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+@keyframes blink-bg {
+  50% { opacity: 0.3; }
+}
+
+@keyframes blink-dot {
+  50% { opacity: 0.3; }
+}
+
+@keyframes pulse-bg {
+  from { background: rgba(239, 68, 68, 0.2); }
+  to { background: rgba(239, 68, 68, 0.5); }
+}
+
+@keyframes pulse-cyan {
+  from { box-shadow: 0 0 5px rgba(0, 242, 254, 0.2); }
+  to { box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
+}
+
+@keyframes pulse-dot {
+  from { box-shadow: 0 0 4px var(--primary-cyan); }
+  to { box-shadow: 0 0 12px var(--primary-cyan); }
+}
