@@ -80,3 +80,7 @@ This project is a miniature Advanced Driver Assistance System (ADAS) demonstrati
 3. Connect the ESP32 to the designated 2.4GHz Wi-Fi Hotspot.
 4. Run the Python backend: `python app.py`
 5. Access the live telemetry HUD via your local web browser.
+
+## Contributors
+1. Davish Talreja
+2. Sarthak Dhillon
