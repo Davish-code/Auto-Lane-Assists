@@ -84,3 +84,4 @@ This project is a miniature Advanced Driver Assistance System (ADAS) demonstrati
 ## Contributors
 1. Davish Talreja
 2. Sarthak Dhillon
+3. Garvit
